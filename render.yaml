@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: credit-repair-server
+    env: node
+    plan: free
+    buildCommand: |
+      cd server
+      npm install
+    startCommand: |
+      cd server
+      node index.js
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: credit-repair-postgres
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: static_site
+    name: credit-repair-frontend
+    env: static
+    plan: free
+    buildCommand: |
+      cd frontend
+      npm install
+      npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: credit-repair-server
+          property: url
+
+databases:
+  - name: credit-repair-postgres
+    plan: free
